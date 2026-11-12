@@ -1,205 +1,264 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>T◯DAに聞いてみよう v4</title>
-    <style>
-        body {
-            font-family: 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #1a110b 0%, #0d0d0d 100%);
-            text-align: center;
-            padding: 50px 20px;
-            color: #e0dcd3;
-            min-height: 100vh;
-            box-sizing: border-box;
-            margin: 0;
-        }
-        .container {
-            max-width: 500px;
-            margin: 0 auto;
-            background: #261c14;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-            border: 1px solid #3d2f25;
-        }
-        h1 {
-            color: #f5f0e6;
-            font-size: 24px;
-            margin-bottom: 20px;
-        }
-        .portrait-container {
-            margin-bottom: 25px;
-            display: flex;
-            justify-content: center;
-        }
-        .portrait {
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 5px solid #4a3b32;
-            background-color: #1a110b;
-        }
-        input[type="text"] {
-            width: 80%;
-            padding: 12px;
-            font-size: 16px;
-            background-color: #1a110b;
-            color: #fff;
-            border: 1px solid #4a3b32;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            outline: none;
-        }
-        input[type="text"]::placeholder {
-            color: #706055;
-        }
-        input[type="text"]:focus {
-            border-color: #8c6d58;
-        }
-        button {
-            background-color: #4a3b32;
-            color: #f5f0e6;
-            border: none;
-            padding: 12px 24px;
-            font-size: 16px;
-            border-radius: 5px;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-            font-weight: bold;
-        }
-        button:hover {
-            background-color: #614e42;
-        }
-        button:active {
-            transform: scale(0.98);
-        }
-        .response-box {
-            margin-top: 25px;
-            padding: 18px;
-            background-color: #1d140e;
-            border-left: 5px solid #8c6d58;
-            min-height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 18px;
-            color: #f5f0e6;
-            border-radius: 0 5px 5px 0;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T◯DAと恋する5日間</title>
+<style>
+:root{--bg:#100e17;--panel:#211b2a;--line:#55445f;--accent:#d5a8e8;--text:#f5eff8;--muted:#b9aabd}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#30213b,#100e17 65%);color:var(--text);font-family:"Yu Gothic",Meiryo,sans-serif;display:flex;justify-content:center;padding:24px 12px}
+.game{width:min(920px,100%);display:grid;grid-template-columns: minmax(220px, .8fr) minmax(300px,1.2fr);gap:16px;align-content:start}
+header,.status,.scene,.dialog,.choices,.controls{background:rgba(33,27,42,.94);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0004}
+header{grid-column:1/-1;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(20px,4vw,28px);margin:0;color:#f4d9ff}
+.small{font-size:12px;color:var(--muted)}
+.left{display:flex;flex-direction:column;gap:12px}
+.status{padding:16px}
+.status h2{font-size:15px;margin:0 0 12px;color:var(--accent)}
+.stat{margin:10px 0}
+.statline{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.meter{height:9px;background:#100e17;border-radius:99px;overflow:hidden;border:1px solid #493b50}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#9867bc,#e6b9f4);transition:width .3s}
+.scene{padding:12px;min-height:340px;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+.scene img{width:min(100%,320px);height:320px;object-fit:cover;border-radius:12px;border:2px solid #66506f;background:#17121e}
+.scene .caption{margin-top:10px;color:var(--muted);font-size:12px;text-align:center}
+.right{display:flex;flex-direction:column;gap:12px}
+.dialog{padding:20px;min-height:175px;display:flex;flex-direction:column;justify-content:center}
+.speaker{color:var(--accent);font-weight:bold;margin-bottom:10px}
+.message{font-size:17px;line-height:1.8;white-space:pre-wrap}
+.choices{padding:14px;display:grid;gap:9px}
+button{font:inherit;color:var(--text);background:#392b46;border:1px solid #6a5278;border-radius:9px;padding:12px;cursor:pointer;text-align:left;transition:.15s}
+button:hover{background:#4a365b;transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.choices button{line-height:1.5}
+.controls{padding:12px;display:flex;flex-wrap:wrap;gap:8px}
+.controls button{font-size:13px;padding:9px 12px}
+#notice{color:#f3d2ff;font-size:13px;min-height:20px;padding:0 4px}
+@media(max-width:680px){.game{grid-template-columns:1fr}.left{display:grid;grid-template-columns:1fr 1fr}.scene{min-height:unset}.scene img{height:260px;width:100%}.status{grid-column:1/-1}header{align-items:flex-start;flex-direction:column}}
+</style>
 </head>
 <body>
-
-<div class="container">
-    <h1># T◯DAに聞いてみよう</h1>
-    <p style="color: #a8998e;">何を聞いても、T◯DAの答えは決まっている。</p>
-    
-    <div class="portrait-container">
-        <img id="portrait" class="portrait" src="default.jpg" alt="T◯DAの肖像">
-    </div>
-    
-    <p>……何か聞きたいことはありますか？</p>
-    
-    <input type="text" id="questionInput" placeholder="質問を入力してください..." onkeydown="handleKeyDown(event)">
-    <br>
-    <button onclick="askToda()">T◯DAに質問する</button>
-    
-    <div class="response-box" id="answer">
-        （ここに答えが表示されます）
-    </div>
+<div class="game">
+<header><div><h1>T◯DAと恋する5日間</h1><div class="small">――その一言で、関係が変わる。</div></div><div id="dayLabel">DAY 1 / 放課後</div></header>
+<div class="left">
+<section class="status">
+<h2>STATUS</h2>
+<div class="stat"><div class="statline"><span>好感度</span><span id="affText">0 / 100</span></div><div class="meter"><div class="fill" id="affFill"></div></div></div>
+<div class="stat"><div class="statline"><span>信頼度</span><span id="trustText">0 / 100</span></div><div class="meter"><div class="fill" id="trustFill"></div></div></div>
+<div class="small" id="mood">機嫌：普通</div>
+</section>
+<section class="scene"><img id="portrait" src="default.jpg" alt="T◯DA"><div class="caption" id="sceneCaption">放課後の教室</div></section>
+</div>
+<div class="right">
+<section class="dialog"><div class="speaker" id="speaker">T◯DA</div><div class="message" id="message">……あ、来たんですか。</div></section>
+<section class="choices" id="choices"></section>
+<div id="notice"></div>
+<section class="controls"><button onclick="saveGame()">セーブ</button><button onclick="loadGame()">ロード</button><button onclick="restart()">最初から</button></section>
+</div>
 </div>
 
 <audio id="bgm" src="Star.mp3" preload="auto"></audio>
 
 <script>
-    const defaultImage = "default.jpg";
-    const kingImage = "king.jpg";
-    const daijoubuImage = "daijoubu.jpg";
-    const rexImage = "green.jpg";
+const $=id=>document.getElementById(id);
+const defaultImage="default.jpg";
+const rexImage="green.jpg";
+let state={day:1,aff:0,trust:0,flags:{},ending:false};
+let node="start";
+let resumeNode="day2";
 
-    const triggers = ["きんくる", "キンクル", "キングクルール"];
+const clamp=n=>Math.max(-20,Math.min(100,n));
+const clampBar=n=>Math.max(0,Math.min(100,n));
 
-    const answers = [
-        "なんのはなしでしたっけ",
-        "そんなわけないじゃないですか",
-        "コーパスやらせますよ？",
-        "How many times do I have to say!",
-        "何の話なわけないじゃないですか",
-        "やきいもとかw(冷笑)"
-    ];
+function stopBgm(){
+  const bgm=$("bgm");
+  bgm.pause();
+  bgm.currentTime=0;
+}
 
-    let wasSpecialCommand = false;
+function playRexBgm(){
+  const bgm=$("bgm");
+  bgm.currentTime=0;
+  bgm.play().catch(err=>console.log("自動再生ブロック:",err));
+}
 
-    function handleKeyDown(event) {
-        if (event.key === "Enter") {
-            askToda();
-        }
-    }
+function status(){
+  $("affText").textContent=state.aff+" / 100";
+  $("affFill").style.width=clampBar(state.aff)+"%";
+  $("trustText").textContent=state.trust+" / 100";
+  $("trustFill").style.width=clampBar(state.trust)+"%";
+  $("mood").textContent="機嫌："+(state.flags.rex?"Rex mode":state.aff>=65?"ちょっと嬉しそう":state.aff<0?"不機嫌":"普通");
+  $("dayLabel").textContent="DAY "+state.day+" / "+(["","放課後","昼休み","帰り道","夕暮れ","最終日"][state.day]||"");
+}
 
-    function askToda() {
-        const input = document.getElementById('questionInput');
-        const portrait = document.getElementById('portrait');
-        const answer = document.getElementById('answer');
-        const bgm = document.getElementById('bgm');
-        
-        const q = input.value.trim();
-        
-        if (q === "") {
-            answer.textContent = "質問が入力されていないようです。";
-            return;
-        }
+function show(id){
+  node=id;
+  const n=story[id];
+  if(!n)return;
+  stopBgm();
+  if(n.day&&state.day!==n.day){
+    state.day=n.day;
+    $("notice").textContent="日付が進みました。";
+  }else{
+    $("notice").textContent="";
+  }
+  $("speaker").textContent=n.speaker||"T◯DA";
+  $("message").textContent=n.text;
+  $("portrait").src=n.image||defaultImage;
+  $("sceneCaption").textContent=n.scene||"";
+  const box=$("choices");
+  box.innerHTML="";
+  n.choices.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.textContent=(i+1)+". "+c.label;
+    b.onclick=()=>choose(c);
+    box.appendChild(b);
+  });
+  status();
+}
 
-        bgm.pause();
-        bgm.currentTime = 0;
+function triggerRex(nextTarget){
+  state.flags.rex=true;
+  resumeNode=nextTarget;
+  node="rex";
+  playRexBgm();
+  $("speaker").textContent="T◯DA (Rex mode)";
+  $("message").textContent="うるせぇ黙れ";
+  $("portrait").src=rexImage;
+  $("sceneCaption").textContent="？？？ / Rex mode発動";
+  $("notice").textContent="※Rex modeが発動しました！";
+  const box=$("choices");
+  box.innerHTML="";
+  const b=document.createElement("button");
+  b.textContent="1. 黙って次へ進む";
+  b.onclick=()=>{
+    stopBgm();
+    if(resumeNode==="autoDay"){nextDay();}
+    else{show(resumeNode);}
+  };
+  box.appendChild(b);
+  status();
+}
 
-        const isKinkuru = triggers.includes(q);
-        const isDaijoubu = (q === "大丈夫？" || q === "大丈夫?" || q === "大丈夫");
-        
-        // 1%の確率、または「greengreen,which」が直接入力された場合にRexModeを発動
-        const isRexMode = (!isKinkuru && !isDaijoubu && (q === "greengreen,which" || Math.random() < 0.05));
+function choose(c){
+  if(c.aff)state.aff=clamp(state.aff+c.aff);
+  if(c.trust)state.trust=clamp(state.trust+c.trust);
+  if(c.flag)state.flags[c.flag]=true;
 
-        if (isKinkuru) {
-            portrait.src = kingImage;
-        } else if (isDaijoubu) {
-            portrait.src = daijoubuImage;
-        } else if (isRexMode) {
-            portrait.src = rexImage;
-            bgm.play().catch(err => {
-                console.log("自動再生がブロックされました:", err);
-            });
-        } else {
-            portrait.src = defaultImage;
-        }
-        
-        let reply = "";
+  // 確定Rex発動、または通常選択時に5%の確率でRex mode割り込み
+  const isSpecial=c.flag==="kinkuru"||c.flag==="daijoubu";
+  if(c.rex || (!isSpecial && !state.flags.rex && Math.random()<0.05)){
+    triggerRex(c.next);
+    return;
+  }
 
-        if (isDaijoubu) {
-            reply = "大丈夫？";
-            wasSpecialCommand = true;
-        } else if (isKinkuru) {
-            const kinkuruReplies = ["そんなわけないじゃないですか", "なんのはなしでしたっけ", "みきこ呼ぶぞ(怒)"];
-            reply = kinkuruReplies[Math.floor(Math.random() * kinkuruReplies.length)];
-            wasSpecialCommand = true;
-        } else if (isRexMode) {
-            reply = "うるせぇ黙れ";
-            wasSpecialCommand = false;
-        } else {
-            if (wasSpecialCommand) {
-                reply = (Math.random() < 0.9) ? "私から目をそらさないでください" : "I can't love you enough♡";
-            } else {
-                reply = answers[Math.floor(Math.random() * answers.length)];
-            }
-            wasSpecialCommand = false;
-        }
+  if(c.next==="autoDay"){nextDay();return;}
+  if(typeof c.next==="function"){c.next();return;}
+  show(c.next);
+}
 
-        answer.textContent = reply;
-        input.value = "";
-    }
+function nextDay(){
+  state.day++;
+  if(state.day>5){ending();return;}
+  show("day"+state.day);
+}
+
+function ending(){
+  state.ending=true;
+  stopBgm();
+  let title,msg,img=defaultImage;
+  if(state.flags.rex){
+    title="Rex END";
+    msg="「うるせぇ黙れ」\n――圧倒的な圧力の前に、すべてが緑色に染まった。";
+    img=rexImage;
+    playRexBgm();
+  }else if(state.flags.kinkuru&&state.trust>=50){
+    title="謎のルートEND";
+    msg="「……あなた、普通じゃないですね。\nでも、嫌いじゃないです。」";
+    img="king.jpg";
+  }else if(state.aff>=75&&state.trust>=55){
+    title="恋愛END";
+    msg="「……これからも、隣にいてくれますか？」\nT◯DAは小さく笑った。";
+  }else if(state.aff>=35){
+    title="友達END";
+    msg="「また明日も話しましょう。\n……約束ですよ。」";
+  }else if(state.aff<0){
+    title="拒絶END";
+    msg="「もう、来ないでください。」";
+  }else{
+    title="すれ違いEND";
+    msg="結局、気持ちは伝えられなかった。\nまたいつか――。";
+  }
+  $("speaker").textContent=title;
+  $("message").textContent=msg;
+  $("portrait").src=img;
+  $("sceneCaption").textContent="END";
+  $("choices").innerHTML='<button onclick="restart()">もう一度プレイする</button>';
+  status();
+}
+
+const story={
+  // DAY 1（短縮版＋隠しコマンド付き）
+  start:{day:1,scene:"放課後の教室",text:"……あ、来たんですか。\n別に待ってたわけじゃないですけど。",choices:[
+    {label:"「会いたかった」",aff:12,trust:5,next:"warm"},
+    {label:"「一緒に帰らない？」",aff:8,trust:8,next:"walk"},
+    {label:"「何してるの？」",aff:2,next:"casual"},
+    {label:"「きんくる！」",aff:0,trust:-2,flag:"kinkuru",next:"kinkuru"},
+    {label:"「greengreen,which」",aff:0,trust:0,rex:true,next:"day2"}
+  ]},
+  warm:{scene:"放課後の教室",text:"……急に何を言うんですか。\nそういうの、反応に困るんですけど。",choices:[
+    {label:"「本当だよ」",aff:12,trust:8,next:"day2"},
+    {label:"「冗談！」",aff:-5,trust:-3,next:"day2"}
+  ]},
+  walk:{scene:"校門",text:"……まあ、帰る方向は同じですし。\n少しだけなら。",choices:[
+    {label:"歩幅を合わせる",aff:10,trust:10,next:"day2"},
+    {label:"先に歩く",aff:-4,trust:-5,next:"day2"}
+  ]},
+  casual:{scene:"放課後の教室",text:"見ればわかるでしょう。\n……課題です。",choices:[
+    {label:"「手伝おうか？」",aff:8,trust:10,next:"day2"},
+    {label:"「大丈夫？」",aff:5,trust:8,flag:"daijoubu",next:"daijoubu"}
+  ]},
+  daijoubu:{scene:"放課後の教室",image:"daijoubu.jpg",text:"……大丈夫？\nそれ、私のセリフなんですけど。",choices:[
+    {label:"「君が心配で」",aff:8,trust:8,next:"day2"},
+    {label:"「なんとなく」",aff:-2,next:"day2"}
+  ]},
+  kinkuru:{scene:"？？？",image:"king.jpg",text:"「そんなわけないじゃないですか」\n……今のは聞かなかったことにします。",choices:[
+    {label:"「ごめん」",trust:8,next:"day2"},
+    {label:"もう一度言う",aff:-3,trust:-8,next:"day2"}
+  ]},
+
+  // DAY 2
+  day2:{day:2,scene:"昼休み",text:"昨日のことですけど……。\nなんだか少し、距離が近くなった気がします。",choices:[
+    {label:"「もっと仲良くなりたい」",aff:12,trust:10,next:"day3"},
+    {label:"「気のせいだよ」",aff:-12,trust:-5,next:"day3"},
+    {label:"「何かあった？」",aff:8,trust:12,next:"day3"}
+  ]},
+
+  // DAY 3
+  day3:{day:3,scene:"帰り道",text:"今日は少し疲れました。\n……隣、歩いてもいいですか。",choices:[
+    {label:"「もちろん」",aff:12,trust:10,next:"day4"},
+    {label:"「今日は一人で帰りたい」",aff:-15,trust:-8,next:"day4"},
+    {label:"「荷物持とうか？」",aff:8,trust:12,next:"day4"}
+  ]},
+
+  // DAY 4
+  day4:{day:4,scene:"夕暮れの公園",text:"明日で最後ですね。\n……伝えたいこと、ありますか？",choices:[
+    {label:"「好きです」",aff:18,trust:10,next:"day5"},
+    {label:"「これからもよろしく」",aff:8,trust:12,next:"day5"},
+    {label:"「特にない」",aff:-12,trust:-8,next:"day5"}
+  ]},
+
+  // DAY 5
+  day5:{day:5,scene:"最終日",text:"……今日は、ちゃんと聞きます。\nあなたの気持ち。",choices:[
+    {label:"「ずっと一緒にいたい」",aff:15,trust:10,next:"autoDay"},
+    {label:"「好き。付き合ってください」",aff:22,trust:12,next:"autoDay"},
+]}
+};
+function saveGame(){localStorage.setItem("todaLoveSave",JSON.stringify({state,node}));$("notice").textContent="セーブしました。"}
+function loadGame(){const s=localStorage.getItem("todaLoveSave");if(!s){$("notice").textContent="セーブデータがありません。";return}try{const d=JSON.parse(s);Object.assign(state,d.state);node=d.node;state.ending=false;show(node);$("notice").textContent="ロードしました。"}catch(e){$("notice").textContent="ロードに失敗しました。"}}
+function restart(){state.day=1;state.aff=0;state.trust=0;state.flags={};state.ending=false;$("notice").textContent="";show("start")}
+show("start");
 </script>
-
 </body>
-</html>
+</html>'''　
