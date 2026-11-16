@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+　<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -54,7 +54,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <section class="dialog"><div class="speaker" id="speaker">T◯DA</div><div class="message" id="message">……あ、来たんですか。</div></section>
 <section class="choices" id="choices"></section>
 <div id="notice"></div>
-<section class="controls"><button onclick="saveGame()">セーブ</button><button onclick="loadGame()">ロード</button><button onclick="restart()">最初から</button></section>
+<section class="controls"><button type="button" onclick="saveGame()">セーブ</button><button type="button" onclick="loadGame()">ロード</button><button type="button" onclick="restart()">最初から</button></section>
 </div>
 </div>
 
@@ -67,18 +67,21 @@ const rexImage="green.jpg";
 let state={day:1,aff:0,trust:0,flags:{},ending:false};
 let node="start";
 let resumeNode="day2";
+let choiceHistory=[];
 
 const clamp=n=>Math.max(-20,Math.min(100,n));
 const clampBar=n=>Math.max(0,Math.min(100,n));
 
 function stopBgm(){
   const bgm=$("bgm");
+  if(!bgm)return;
   bgm.pause();
   bgm.currentTime=0;
 }
 
 function playRexBgm(){
   const bgm=$("bgm");
+  if(!bgm)return;
   bgm.currentTime=0;
   bgm.play().catch(err=>console.log("自動再生ブロック:",err));
 }
@@ -109,8 +112,21 @@ function show(id){
   $("sceneCaption").textContent=n.scene||"";
   const box=$("choices");
   box.innerHTML="";
-  n.choices.forEach((c,i)=>{
+  let choices=n.choices.slice();
+  // T◯DA逆攻略イベント（条件到達可能な数値に調整済み：好感25以上・信頼23以上）
+  if(id==="day3" && state.aff>=25 && state.trust>=23){
+    choices.unshift({label:"T◯DAからの誘いに乗る",aff:12,trust:12,flag:"reverse",next:"reverseDate"});
+  }
+  // 選択履歴を覚えている演出
+  if(id==="day4" && choiceHistory.length>=4){
+    choices.push({label:"「前にも同じことを言ったよね？」と指摘する",aff:5,trust:8,flag:"remembered",next:"memory"});
+  }
+  if(id==="day5" && state.flags.reverse){
+    choices.unshift({label:"「今度は君から告白して」",aff:10,trust:10,flag:"reverseConfession",next:"autoDay"});
+  }
+  choices.forEach((c,i)=>{
     const b=document.createElement("button");
+    b.type="button";
     b.textContent=(i+1)+". "+c.label;
     b.onclick=()=>choose(c);
     box.appendChild(b);
@@ -131,6 +147,7 @@ function triggerRex(nextTarget){
   const box=$("choices");
   box.innerHTML="";
   const b=document.createElement("button");
+  b.type="button";
   b.textContent="1. 黙って次へ進む";
   b.onclick=()=>{
     stopBgm();
@@ -142,11 +159,11 @@ function triggerRex(nextTarget){
 }
 
 function choose(c){
+  choiceHistory.push(c.label);
   if(c.aff)state.aff=clamp(state.aff+c.aff);
   if(c.trust)state.trust=clamp(state.trust+c.trust);
   if(c.flag)state.flags[c.flag]=true;
 
-  // 確定Rex発動、または通常選択時に5%の確率でRex mode割り込み
   const isSpecial=c.flag==="kinkuru"||c.flag==="daijoubu";
   if(c.rex || (!isSpecial && !state.flags.rex && Math.random()<0.05)){
     triggerRex(c.next);
@@ -173,6 +190,12 @@ function ending(){
     msg="「うるせぇ黙れ」\n――圧倒的な圧力の前に、すべてが緑色に染まった。";
     img=rexImage;
     playRexBgm();
+  }else if(state.flags.reverseConfession && state.aff>=65 && state.trust>=45){
+    title="逆告白END";
+    msg="「……攻略できたと思いました？」\n「今度は、私から言わせてください。好きです。」";
+  }else if(state.flags.reverse && state.aff>=65 && state.trust>=50){
+    title="逆攻略END";
+    msg="「あなたばかり頑張るのは不公平でしょう？」\nT◯DAは微笑んで、あなたの手を取った。";
   }else if(state.flags.kinkuru&&state.trust>=50){
     title="謎のルートEND";
     msg="「……あなた、普通じゃないですね。\nでも、嫌いじゃないです。」";
@@ -194,12 +217,11 @@ function ending(){
   $("message").textContent=msg;
   $("portrait").src=img;
   $("sceneCaption").textContent="END";
-  $("choices").innerHTML='<button onclick="restart()">もう一度プレイする</button>';
+  $("choices").innerHTML='<button type="button" onclick="restart()">もう一度プレイする</button>';
   status();
 }
 
 const story={
-  // DAY 1（短縮版＋隠しコマンド付き）
   start:{day:1,scene:"放課後の教室",text:"……あ、来たんですか。\n別に待ってたわけじゃないですけど。",choices:[
     {label:"「会いたかった」",aff:12,trust:5,next:"warm"},
     {label:"「一緒に帰らない？」",aff:8,trust:8,next:"walk"},
@@ -227,38 +249,65 @@ const story={
     {label:"「ごめん」",trust:8,next:"day2"},
     {label:"もう一度言う",aff:-3,trust:-8,next:"day2"}
   ]},
-
-  // DAY 2
+  reverseDate:{scene:"休日の街",text:"「今日は、私が誘ったんですから。\n……ちゃんと楽しませてくださいね。」\n（T◯DAの方が少し緊張しているようだ）",choices:[
+    {label:"「任せて」",aff:12,trust:10,next:"reverseThought"},
+    {label:"「緊張してる？」",aff:8,trust:8,next:"reverseThought"},
+    {label:"「いつもと逆だね」",aff:5,trust:12,next:"reverseThought"}
+  ]},
+  reverseThought:{scene:"帰り道",speaker:"T◯DA（心の声）",text:"（……誘ってよかった。\nもう少し、一緒にいたいな。）\n\n※T◯DAの本音を知った。",choices:[
+    {label:"気づかないふりをする",aff:8,trust:8,flag:"heardThought",next:"day4"},
+    {label:"「今の、聞こえたよ」",aff:10,trust:12,flag:"heardThought",next:"day4"}
+  ]},
+  memory:{scene:"夕暮れの公園",text:"「……よく覚えてますね。\nそういうところ、嫌いじゃないです。」",choices:[
+    {label:"「君のことだからね」",aff:10,trust:10,next:"day5"},
+    {label:"「たまたまだよ」",aff:3,next:"day5"}
+  ]},
   day2:{day:2,scene:"昼休み",text:"昨日のことですけど……。\nなんだか少し、距離が近くなった気がします。",choices:[
     {label:"「もっと仲良くなりたい」",aff:12,trust:10,next:"day3"},
     {label:"「気のせいだよ」",aff:-12,trust:-5,next:"day3"},
     {label:"「何かあった？」",aff:8,trust:12,next:"day3"}
   ]},
-
-  // DAY 3
   day3:{day:3,scene:"帰り道",text:"今日は少し疲れました。\n……隣、歩いてもいいですか。",choices:[
     {label:"「もちろん」",aff:12,trust:10,next:"day4"},
     {label:"「今日は一人で帰りたい」",aff:-15,trust:-8,next:"day4"},
     {label:"「荷物持とうか？」",aff:8,trust:12,next:"day4"}
   ]},
-
-  // DAY 4
   day4:{day:4,scene:"夕暮れの公園",text:"明日で最後ですね。\n……伝えたいこと、ありますか？",choices:[
     {label:"「好きです」",aff:18,trust:10,next:"day5"},
     {label:"「これからもよろしく」",aff:8,trust:12,next:"day5"},
     {label:"「特にない」",aff:-12,trust:-8,next:"day5"}
   ]},
-
-  // DAY 5
   day5:{day:5,scene:"最終日",text:"……今日は、ちゃんと聞きます。\nあなたの気持ち。",choices:[
     {label:"「ずっと一緒にいたい」",aff:15,trust:10,next:"autoDay"},
-    {label:"「好き。付き合ってください」",aff:22,trust:12,next:"autoDay"},
-]}
+    {label:"「好き。付き合ってください」",aff:22,trust:12,next:"autoDay"}
+  ]}
 };
-function saveGame(){localStorage.setItem("todaLoveSave",JSON.stringify({state,node}));$("notice").textContent="セーブしました。"}
-function loadGame(){const s=localStorage.getItem("todaLoveSave");if(!s){$("notice").textContent="セーブデータがありません。";return}try{const d=JSON.parse(s);Object.assign(state,d.state);node=d.node;state.ending=false;show(node);$("notice").textContent="ロードしました。"}catch(e){$("notice").textContent="ロードに失敗しました。"}}
-function restart(){state.day=1;state.aff=0;state.trust=0;state.flags={};state.ending=false;$("notice").textContent="";show("start")}
+
+function saveGame(){
+  localStorage.setItem("todaLoveSave",JSON.stringify({state,node,choiceHistory}));
+  $("notice").textContent="セーブしました。";
+}
+function loadGame(){
+  const s=localStorage.getItem("todaLoveSave");
+  if(!s){$("notice").textContent="セーブデータがありません。";return;}
+  try{
+    const d=JSON.parse(s);
+    Object.assign(state,d.state);
+    node=d.node;
+    choiceHistory=d.choiceHistory||[];
+    state.ending=false;
+    show(node);
+    $("notice").textContent="ロードしました。";
+  }catch(e){
+    $("notice").textContent="ロードに失敗しました。";
+  }
+}
+function restart(){
+  state.day=1;state.aff=0;state.trust=0;state.flags={};state.ending=false;choiceHistory=[];
+  $("notice").textContent="";
+  show("start");
+}
 show("start");
 </script>
 </body>
-</html>'''　
+</html>
